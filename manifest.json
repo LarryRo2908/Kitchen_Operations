@@ -1,0 +1,20 @@
+{
+  "name": "Kitchen Operations",
+  "short_name": "Kitchen Ops",
+  "description": "Offline-first culinary protocols, recipes, and precision brine calculators.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f14",
+  "theme_color": "#0b0f14",
+  "categories": ["food", "utilities"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b0f14'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='%23121821' stroke='%23f59e0b' stroke-width='16'/%3E%3Cpath d='M256 96c-28 0-50 22-50 50v148.6c-26.6 17.8-42 48.2-42 81.4 0 50.8 41.2 92 92 92s92-41.2 92-92c0-33.2-15.4-63.6-42-81.4V146c0-28-22-50-50-50z' fill='none' stroke='%23f3f6fa' stroke-width='22' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='256' cy='376' r='44' fill='%23f59e0b'/%3E%3Cline x1='256' y1='216' x2='256' y2='350' stroke='%23f59e0b' stroke-width='24' stroke-linecap='round'/%3E%3Cline x1='330' y1='164' x2='366' y2='164' stroke='%2338bdf8' stroke-width='16' stroke-linecap='round'/%3E%3Cline x1='330' y1='212' x2='354' y2='212' stroke='%2338bdf8' stroke-width='16' stroke-linecap='round'/%3E%3Cline x1='330' y1='260' x2='366' y2='260' stroke='%2338bdf8' stroke-width='16' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

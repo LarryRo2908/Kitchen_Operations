@@ -1,0 +1,2781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kitchen Ops">
+  <meta name="description" content="Offline-first culinary protocols, recipes, and precision brine calculators.">
+  <title>Kitchen Operations</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f14'/%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='%23121821' stroke='%23f59e0b' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='46' r='6.5' fill='%23f59e0b'/%3E%3Cline x1='32' y1='25' x2='32' y2='43' stroke='%23f59e0b' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 12c-4 0-7 3-7 7v17.8c-3.4 2.3-5.5 6.1-5.5 10.2 0 6.9 5.6 12.5 12.5 12.5S44.5 53.9 44.5 47c0-4.1-2.1-7.9-5.5-10.2V19c0-4-3-7-7-7z' fill='none' stroke='%23f3f6fa' stroke-width='3'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f14;
+      --surface: #121821;
+      --surface-2: #18212e;
+      --surface-3: #202c3d;
+      --border: #273549;
+      --border-strong: #3a4f6b;
+      --text: #f3f6fa;
+      --text-secondary: #b9c7d9;
+      --text-muted: #8295ad;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --accent-border: rgba(245, 158, 11, 0.45);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --cyan-border: rgba(56, 189, 248, 0.42);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --green-border: rgba(52, 211, 153, 0.42);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+      --max-w: 1120px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at top right, rgba(245, 158, 11, 0.06), transparent 36%),
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.05), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      padding-bottom: calc(32px + env(safe-area-inset-bottom));
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 15, 20, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .header-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      text-align: left;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--accent-border);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-weight: 800;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Wake Lock Toggle Button */
+    .wake-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .wake-btn:hover {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    .wake-btn[aria-pressed="true"] {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .wake-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .wake-btn[aria-pressed="true"] .wake-dot {
+      background: var(--green);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+    }
+
+    /* Top-level Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .tab-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.94rem;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b0f14;
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+    }
+
+    .tab-btn[aria-selected="true"] .tab-count {
+      background: rgba(11, 15, 20, 0.22);
+      color: #0b0f14;
+    }
+
+    /* Main Container */
+    .main {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Filter Panel */
+    .filter-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 44px 10px 42px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      width: 18px;
+      height: 18px;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .search-clear:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .filter-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      min-width: 68px;
+    }
+
+    .pill {
+      min-height: 38px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .pill[aria-pressed="true"] {
+      background: var(--cyan-soft);
+      border-color: var(--cyan-border);
+      color: var(--cyan);
+    }
+
+    .pill.protein-pill[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .results-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .link-btn {
+      background: none;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 12px;
+      min-height: 36px;
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .link-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    /* Card Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      text-align: left;
+      width: 100%;
+    }
+
+    .item-card:hover {
+      border-color: var(--accent-border);
+      background: var(--surface-2);
+      transform: translateY(-1px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border: 1px solid transparent;
+    }
+
+    .badge-protocol {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border-color: var(--cyan-border);
+    }
+
+    .badge-recipe {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .badge-progress {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: var(--green-border);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .card-excerpt {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .stat-chip strong {
+      color: var(--text);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-tag {
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    /* Detail View */
+    .detail-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-3);
+    }
+
+    .btn-danger {
+      border-color: rgba(251, 113, 133, 0.45);
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .btn-danger:hover {
+      background: rgba(251, 113, 133, 0.24);
+    }
+
+    .progress-pill {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--green);
+    }
+
+    .detail-hero {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .detail-title {
+      margin: 10px 0 14px;
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    /* Markdown Content Styling */
+    .md-body {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      font-size: 1.03rem;
+      line-height: 1.65;
+    }
+
+    @media (min-width: 720px) {
+      .md-body {
+        padding: 28px 32px;
+      }
+    }
+
+    .md-body > :first-child {
+      margin-top: 0;
+    }
+
+    .md-body > :last-child {
+      margin-bottom: 0;
+    }
+
+    .md-body h1 {
+      font-size: 1.6rem;
+      margin: 1.4em 0 0.6em;
+      line-height: 1.25;
+    }
+
+    .md-body h2 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      margin: 1.5em 0 0.65em;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--border);
+      color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+
+    .md-body h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 1.25em 0 0.55em;
+      color: var(--cyan);
+    }
+
+    .md-body h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 1.1em 0 0.45em;
+      color: var(--text);
+    }
+
+    .md-body p {
+      margin: 0.75em 0;
+      color: var(--text-secondary);
+    }
+
+    .md-body strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .md-body em {
+      color: #d6e2f0;
+    }
+
+    .md-body hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 22px 0;
+    }
+
+    .md-body code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--cyan);
+    }
+
+    /* Interactive Checklist Items */
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checklist-nested {
+      margin: 10px 0 4px;
+    }
+
+    .check-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 12px 14px;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+    }
+
+    .check-label:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-3);
+    }
+
+    .check-label.is-checked {
+      background: rgba(52, 211, 153, 0.08);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .check-label.is-checked .check-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+      opacity: 0.72;
+    }
+
+    .check-label.is-checked .check-text strong {
+      color: var(--text-muted);
+    }
+
+    .check-input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      margin: 2px 0 0;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .check-input::after {
+      content: "";
+      width: 12px;
+      height: 7px;
+      border-left: 2.8px solid #0b0f14;
+      border-bottom: 2.8px solid #0b0f14;
+      transform: rotate(-45deg) translate(1px, -1px) scale(0);
+      transition: transform 0.12s ease;
+    }
+
+    .check-input:checked {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .check-input:checked::after {
+      transform: rotate(-45deg) translate(1px, -1px) scale(1);
+    }
+
+    .check-text {
+      flex: 1;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Ordered Steps */
+    .step-list {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 18px;
+      counter-reset: step-counter;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-item {
+      counter-increment: step-counter;
+      position: relative;
+      padding: 14px 16px 14px 54px;
+      background: rgba(11, 15, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+    }
+
+    .step-item::before {
+      content: counter(step-counter);
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 16px 0;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+    }
+
+    .md-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 500px;
+      font-size: 0.94rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .md-table th,
+    .md-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .md-table thead th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1.5px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .md-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .md-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .md-table tbody tr.row-checkable {
+      cursor: pointer;
+    }
+
+    .md-table tbody tr.row-checkable:hover {
+      background: var(--surface-2);
+    }
+
+    .md-table tbody tr.row-checked {
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    .md-table tbody tr.row-checked td:not(.check-col) {
+      text-decoration: line-through;
+      color: var(--text-muted);
+      opacity: 0.72;
+    }
+
+    .md-table tbody tr.row-checked td strong {
+      color: var(--text-muted);
+    }
+
+    .check-col {
+      width: 48px;
+      text-align: center !important;
+    }
+
+    /* Math Rendering */
+    .math-block {
+      margin: 14px 0;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1.5px solid var(--cyan-border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      text-align: center;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+
+    .math-inline {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 6px;
+      padding: 1px 7px;
+      vertical-align: baseline;
+    }
+
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.88em;
+    }
+
+    .math-num {
+      border-bottom: 1px solid currentColor;
+      padding: 0 4px 1px;
+    }
+
+    .math-den {
+      padding: 1px 4px 0;
+    }
+
+    /* Calculator Tab */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 860px) {
+      .calc-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .calc-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .calc-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .calc-title {
+      margin: 0;
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .calc-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .field-hint {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .input-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .num-input {
+      width: 100%;
+      min-height: 50px;
+      padding: 10px 54px 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      min-height: 36px;
+      padding: 4px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      min-height: 40px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #0b0f14;
+    }
+
+    .output-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .output-tile {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .output-tile.primary {
+      border-color: var(--accent-border);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.09), rgba(11, 15, 20, 0.96));
+    }
+
+    .output-tile.secondary {
+      border-color: var(--cyan-border);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08), rgba(11, 15, 20, 0.96));
+    }
+
+    .output-tile.full {
+      grid-column: 1 / -1;
+    }
+
+    .output-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .output-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .output-tile.primary .output-val {
+      color: var(--accent);
+    }
+
+    .output-tile.secondary .output-val {
+      color: var(--cyan);
+    }
+
+    .output-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .window-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .window-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .window-cut {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .window-time {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--green);
+      margin: 4px 0 2px;
+    }
+
+    .window-note {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .defaults-ref {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .defaults-ref h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .defaults-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .ref-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .ref-k {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .ref-v {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Footer */
+    .app-footer {
+      max-width: var(--max-w);
+      margin: 18px auto 0;
+      padding: 14px 16px 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-right: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .input-pair,
+      .output-grid,
+      .window-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .step-item {
+        padding-left: 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <button class="brand" id="brandHomeBtn" type="button" aria-label="Kitchen Operations Home">
+          <span class="brand-mark" aria-hidden="true">KO</span>
+          <span>
+            <span class="brand-title">Kitchen Operations</span><br>
+            <span class="brand-sub" id="datasetMeta">Offline Counter Console</span>
+          </span>
+        </button>
+
+        <div class="header-controls">
+          <button
+            type="button"
+            class="wake-btn"
+            id="headerWakeBtn"
+            aria-pressed="false"
+            title="Prevent iPad or phone screen from dimming while cooking"
+          >
+            <span class="wake-dot" aria-hidden="true"></span>
+            <span class="wake-label">Keep Screen Awake</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="tab-bar" role="tablist" aria-label="Primary sections">
+        <button class="tab-btn" role="tab" id="tab-all" data-tab="all" aria-selected="true" aria-controls="libraryView">
+          All <span class="tab-count" id="count-all">0</span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-protocol" data-tab="protocol" aria-selected="false" aria-controls="libraryView">
+          Protocols <span class="tab-count" id="count-protocol">0</span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-recipe" data-tab="recipe" aria-selected="false" aria-controls="libraryView">
+          Recipes <span class="tab-count" id="count-recipe">0</span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-calculators" data-tab="calculators" aria-selected="false" aria-controls="calcView">
+          Brine &amp; Prep Calculators
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Library View -->
+    <section id="libraryView" role="tabpanel" aria-labelledby="tab-all">
+      <div class="filter-panel">
+        <div class="search-row">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+            <label for="searchInput" class="sr-only">Search protocols and recipes</label>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Search titles, ingredients, temps, methods, tags..."
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button type="button" id="searchClearBtn" class="search-clear hidden" aria-label="Clear search">&times;</button>
+          </div>
+        </div>
+
+        <div class="filter-groups">
+          <div class="filter-row" id="proteinFilters" role="group" aria-label="Filter by protein">
+            <span class="filter-label">Protein</span>
+          </div>
+          <div class="filter-row" id="methodFilters" role="group" aria-label="Filter by method">
+            <span class="filter-label">Method</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-bar">
+        <span id="resultsCount" aria-live="polite">Loading library...</span>
+        <button type="button" id="clearFiltersBtn" class="link-btn hidden">Clear Filters</button>
+      </div>
+
+      <div class="card-grid" id="cardGrid"></div>
+    </section>
+
+    <!-- Protocol / Recipe Detail View -->
+    <section id="detailView" class="hidden" aria-label="Protocol or Recipe Details">
+      <div class="detail-toolbar">
+        <div class="toolbar-left">
+          <button type="button" class="btn" id="backToLibraryBtn">&larr; Library</button>
+          <span class="progress-pill" id="detailProgress" aria-live="polite">0 / 0 checked</span>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="wake-btn" id="detailWakeBtn" aria-pressed="false">
+            <span class="wake-dot" aria-hidden="true"></span>
+            <span class="wake-label">Keep Screen Awake</span>
+          </button>
+          <button type="button" class="btn btn-danger" id="resetChecksBtn">Reset Checkboxes</button>
+        </div>
+      </div>
+
+      <article id="detailArticle">
+        <div class="detail-hero" id="detailHero"></div>
+        <div class="md-body" id="detailBody"></div>
+      </article>
+    </section>
+
+    <!-- Brine & Prep Calculators View -->
+    <section id="calcView" class="hidden" role="tabpanel" aria-labelledby="tab-calculators">
+      <div class="calc-grid">
+        <!-- Mode A: 1.5% Equilibrium Brine -->
+        <section class="calc-card" aria-labelledby="eqTitle">
+          <div class="calc-header">
+            <span class="badge badge-protocol">Mode A &bull; Overnight / Passive Hold</span>
+            <h2 class="calc-title" id="eqTitle">1.5% Equilibrium Brine</h2>
+            <p class="calc-desc">Calculated against <strong>total combined mass (meat + water)</strong>. Hold 24–48 hrs with zero risk of over-salting.</p>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span>Meat Weight</span>
+              <span class="field-hint">1 lb = 453.6 g</span>
+            </div>
+            <div class="input-pair">
+              <div class="input-box">
+                <label for="eqMeatG" class="sr-only">Meat weight in grams</label>
+                <input type="number" id="eqMeatG" class="num-input" min="0" step="10" inputmode="decimal" value="4082">
+                <span class="input-unit">g</span>
+              </div>
+              <div class="input-box">
+                <label for="eqMeatLb" class="sr-only">Meat weight in pounds helper</label>
+                <input type="number" id="eqMeatLb" class="num-input" min="0" step="0.25" inputmode="decimal" value="9.00">
+                <span class="input-unit">lb</span>
+              </div>
+            </div>
+            <div class="preset-row" aria-label="Quick meat weight presets">
+              <button type="button" class="preset-btn" data-eq-lb="2">2 lb</button>
+              <button type="button" class="preset-btn" data-eq-lb="4">4 lb</button>
+              <button type="button" class="preset-btn" data-eq-lb="8">8 lb</button>
+              <button type="button" class="preset-btn" data-eq-lb="9">9 lb (Loin)</button>
+              <button type="button" class="preset-btn" data-eq-lb="10">10 lb</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span>Water Weight (to submerge)</span>
+              <span class="field-hint">1 qt &approx; 1,000 g</span>
+            </div>
+            <div class="input-box">
+              <label for="eqWaterG" class="sr-only">Water weight in grams</label>
+              <input type="number" id="eqWaterG" class="num-input" min="0" step="50" inputmode="decimal" value="3000">
+              <span class="input-unit">g</span>
+            </div>
+            <div class="preset-row" aria-label="Quick water weight presets">
+              <button type="button" class="preset-btn" data-eq-water="1000">1 qt (1,000 g)</button>
+              <button type="button" class="preset-btn" data-eq-water="2000">2 qt (2,000 g)</button>
+              <button type="button" class="preset-btn" data-eq-water="3000">3 qt (3,000 g)</button>
+              <button type="button" class="preset-btn" data-eq-water="4000">4 qt (4,000 g)</button>
+            </div>
+          </div>
+
+          <div class="output-grid" aria-live="polite">
+            <div class="output-tile full">
+              <span class="output-label">Total Combined Mass (Meat + Water)</span>
+              <span class="output-val" id="eqTotalOut">7,082 g</span>
+              <span class="output-sub" id="eqTotalSub">15.61 lb combined</span>
+            </div>
+            <div class="output-tile primary">
+              <span class="output-label">Kosher Salt (1.50%)</span>
+              <span class="output-val" id="eqSaltOut">106.2 g</span>
+              <span class="output-sub" id="eqSaltVol">~6.4 tbsp Morton / ~11.2 tbsp Diamond</span>
+            </div>
+            <div class="output-tile secondary">
+              <span class="output-label">Sugar (0.75%)</span>
+              <span class="output-val" id="eqSugarOut">53.1 g</span>
+              <span class="output-sub" id="eqSugarVol">~4.2 tbsp</span>
+            </div>
+          </div>
+
+          <div class="window-cards">
+            <div class="window-card">
+              <div class="window-cut">1" Chops / Breasts</div>
+              <div class="window-time">24–48 hrs</div>
+              <div class="window-note">Equalizes ~24 hrs; safe to hold to 48 hrs.</div>
+            </div>
+            <div class="window-card">
+              <div class="window-cut">2 lb Roasts (~3" dia)</div>
+              <div class="window-time">36–48 hrs</div>
+              <div class="window-note">Full core equilibrium; rinse &amp; pat 100% dry.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Mode B: 5% Gradient Wet Brine -->
+        <section class="calc-card" aria-labelledby="gradTitle">
+          <div class="calc-header">
+            <span class="badge badge-recipe">Mode B &bull; Same-Day Sprint</span>
+            <h2 class="calc-title" id="gradTitle">5% Gradient Wet Brine</h2>
+            <p class="calc-desc">Fixed-concentration bath (<strong>50 g salt + 25 g sugar per 1,000 g water</strong>). Strict pull windows required to prevent over-salting.</p>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span>Input Unit</span>
+              <span class="field-hint">Kitchen standard: 1 qt = 1,000 g</span>
+            </div>
+            <div class="segmented" role="group" aria-label="Gradient brine water unit">
+              <button type="button" class="seg-btn" id="gradUnitQt" data-unit="qt" aria-pressed="true">Quarts (qt)</button>
+              <button type="button" class="seg-btn" id="gradUnitG" data-unit="g" aria-pressed="false">Grams (g)</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span id="gradInputLabel">Water Volume (Quarts)</span>
+              <span class="field-hint" id="gradEquivHint">= 3,000 g water</span>
+            </div>
+            <div class="input-box">
+              <label for="gradWaterInput" class="sr-only">Gradient brine water amount</label>
+              <input type="number" id="gradWaterInput" class="num-input" min="0" step="0.5" inputmode="decimal" value="3">
+              <span class="input-unit" id="gradUnitBadge">qt</span>
+            </div>
+            <div class="preset-row" aria-label="Quick gradient brine volume presets">
+              <button type="button" class="preset-btn" data-grad-qt="1">1 qt</button>
+              <button type="button" class="preset-btn" data-grad-qt="2">2 qt</button>
+              <button type="button" class="preset-btn" data-grad-qt="3">3 qt</button>
+              <button type="button" class="preset-btn" data-grad-qt="4">4 qt</button>
+            </div>
+          </div>
+
+          <div class="output-grid" aria-live="polite">
+            <div class="output-tile primary">
+              <span class="output-label">Kosher Salt (5.0%)</span>
+              <span class="output-val" id="gradSaltOut">150.0 g</span>
+              <span class="output-sub" id="gradSaltVol">~9.1 tbsp Morton / ~15.8 tbsp Diamond</span>
+            </div>
+            <div class="output-tile secondary">
+              <span class="output-label">Sugar (2.5%)</span>
+              <span class="output-val" id="gradSugarOut">75.0 g</span>
+              <span class="output-sub" id="gradSugarVol">~6.0 tbsp</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span>Mandatory Pull Windows</span>
+              <span class="field-hint">Rinse + pat 100% bone-dry</span>
+            </div>
+            <div class="window-cards">
+              <div class="window-card">
+                <div class="window-cut">Stage 1: 1" Chops</div>
+                <div class="window-time">3.5 hrs</div>
+                <div class="window-note">Pull at Hour 3:30. Rinse surface salt, dry, vacuum-seal flat.</div>
+              </div>
+              <div class="window-card">
+                <div class="window-cut">Stage 2: 2 lb Roasts</div>
+                <div class="window-time">8.0 hrs</div>
+                <div class="window-note">Pull at Hour 8:00–8:30. Rinse, dry, tie every 1.5", seal flat.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="defaults-ref" aria-label="Core Thermal and Prep Defaults">
+        <h3>Core Thermal &amp; Prep Reference</h3>
+        <div class="defaults-grid">
+          <div class="ref-box">
+            <div class="ref-k">Sous Vide Default</div>
+            <div class="ref-v"><strong>140°F (60°C)</strong> for boneless chicken breasts &amp; lean pork loin cuts.</div>
+          </div>
+          <div class="ref-box">
+            <div class="ref-k">Frozen-to-Bath Rule</div>
+            <div class="ref-v">No thawing. Add <strong>+30 min</strong> (1" chops/breasts) or <strong>+90 min</strong> (~3" roasts) for latent heat.</div>
+          </div>
+          <div class="ref-box">
+            <div class="ref-k">Thermal Protection</div>
+            <div class="ref-v"><strong>5–10 min</strong> 50/50 ice-water shock before high-heat sear or casserole assembly.</div>
+          </div>
+          <div class="ref-box">
+            <div class="ref-k">Casserole Protein Rule</div>
+            <div class="ref-v">Fold chilled 1" sous vide cubes; bake <strong>&lt;20 min @ 400°F</strong> + 2–3 min high broil.</div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span id="swStatus"><span class="status-dot" aria-hidden="true"></span>Checking offline cache...</span>
+    <span id="footerBuildInfo">data.js</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const LB_TO_G = 453.59237;
+      const MORTON_G_PER_TBSP = 16.5;
+      const DIAMOND_G_PER_TBSP = 9.5;
+      const SUGAR_G_PER_TBSP = 12.5;
+
+      const PROTEIN_LABELS = {
+        all: 'All',
+        pork: 'Pork',
+        chicken: 'Chicken',
+        beef: 'Beef',
+        none: 'None / Bread'
+      };
+
+      const METHOD_LABELS = {
+        all: 'All',
+        sous_vide: 'Sous Vide',
+        brine: 'Brine',
+        cast_iron: 'Cast Iron',
+        dutch_oven: 'Dutch Oven',
+        bake: 'Bake',
+        broil: 'Broil',
+        sear: 'Sear'
+      };
+
+      const DEFAULT_PROTEINS = ['pork', 'chicken', 'beef', 'none'];
+      const DEFAULT_METHODS = ['sous_vide', 'brine', 'cast_iron', 'dutch_oven'];
+
+      const rawData = window.KITCHEN_DATA && Array.isArray(window.KITCHEN_DATA.items)
+        ? window.KITCHEN_DATA
+        : { generated_at: null, count: 0, items: [] };
+
+      const state = {
+        tab: 'all',          // 'all' | 'protocol' | 'recipe' | 'calculators'
+        protein: 'all',
+        method: 'all',
+        search: '',
+        activeItemId: null,
+        wakeRequested: false,
+        wakeSentinel: null,
+        gradUnit: 'qt'
+      };
+
+      // DOM refs
+      const els = {
+        brandHomeBtn: document.getElementById('brandHomeBtn'),
+        datasetMeta: document.getElementById('datasetMeta'),
+        headerWakeBtn: document.getElementById('headerWakeBtn'),
+        detailWakeBtn: document.getElementById('detailWakeBtn'),
+        tabBtns: Array.from(document.querySelectorAll('.tab-btn')),
+        countAll: document.getElementById('count-all'),
+        countProtocol: document.getElementById('count-protocol'),
+        countRecipe: document.getElementById('count-recipe'),
+        libraryView: document.getElementById('libraryView'),
+        detailView: document.getElementById('detailView'),
+        calcView: document.getElementById('calcView'),
+        searchInput: document.getElementById('searchInput'),
+        searchClearBtn: document.getElementById('searchClearBtn'),
+        proteinFilters: document.getElementById('proteinFilters'),
+        methodFilters: document.getElementById('methodFilters'),
+        resultsCount: document.getElementById('resultsCount'),
+        clearFiltersBtn: document.getElementById('clearFiltersBtn'),
+        cardGrid: document.getElementById('cardGrid'),
+        backToLibraryBtn: document.getElementById('backToLibraryBtn'),
+        detailProgress: document.getElementById('detailProgress'),
+        resetChecksBtn: document.getElementById('resetChecksBtn'),
+        detailHero: document.getElementById('detailHero'),
+        detailBody: document.getElementById('detailBody'),
+        swStatus: document.getElementById('swStatus'),
+        footerBuildInfo: document.getElementById('footerBuildInfo'),
+        toast: document.getElementById('toast'),
+        // Calculators
+        eqMeatG: document.getElementById('eqMeatG'),
+        eqMeatLb: document.getElementById('eqMeatLb'),
+        eqWaterG: document.getElementById('eqWaterG'),
+        eqTotalOut: document.getElementById('eqTotalOut'),
+        eqTotalSub: document.getElementById('eqTotalSub'),
+        eqSaltOut: document.getElementById('eqSaltOut'),
+        eqSaltVol: document.getElementById('eqSaltVol'),
+        eqSugarOut: document.getElementById('eqSugarOut'),
+        eqSugarVol: document.getElementById('eqSugarVol'),
+        gradUnitQt: document.getElementById('gradUnitQt'),
+        gradUnitG: document.getElementById('gradUnitG'),
+        gradInputLabel: document.getElementById('gradInputLabel'),
+        gradEquivHint: document.getElementById('gradEquivHint'),
+        gradWaterInput: document.getElementById('gradWaterInput'),
+        gradUnitBadge: document.getElementById('gradUnitBadge'),
+        gradSaltOut: document.getElementById('gradSaltOut'),
+        gradSaltVol: document.getElementById('gradSaltVol'),
+        gradSugarOut: document.getElementById('gradSugarOut'),
+        gradSugarVol: document.getElementById('gradSugarVol')
+      };
+
+      // Utilities
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatNumber(n, decimals = 0) {
+        if (!Number.isFinite(n)) return '0';
+        return n.toLocaleString(undefined, {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      function fToC(f) {
+        return Math.round(((f - 32) * 5) / 9);
+      }
+
+      function formatMethod(m) {
+        if (METHOD_LABELS[m]) return METHOD_LABELS[m];
+        return String(m).replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      }
+
+      function formatProtein(p) {
+        if (PROTEIN_LABELS[p]) return PROTEIN_LABELS[p];
+        return String(p).replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      }
+
+      function getCategory(item) {
+        const cat = item.meta && item.meta.category ? String(item.meta.category).toLowerCase() : '';
+        if (cat === 'protocol' || cat === 'recipe') return cat;
+        if (item.folder === 'protocols') return 'protocol';
+        if (item.folder === 'recipes') return 'recipe';
+        return 'protocol';
+      }
+
+      function getMethods(item) {
+        const raw = item.meta && item.meta.method;
+        if (Array.isArray(raw)) return raw.map((x) => String(x).toLowerCase());
+        if (typeof raw === 'string' && raw.trim()) return [raw.trim().toLowerCase()];
+        return [];
+      }
+
+      function getProtein(item) {
+        const p = item.meta && item.meta.protein ? String(item.meta.protein).toLowerCase() : 'none';
+        return p;
+      }
+
+      function getCheckKey(recipeId, index) {
+        return `kitchen_ops:${recipeId}:${index}`;
+      }
+
+      function isChecked(recipeId, index) {
+        try {
+          return localStorage.getItem(getCheckKey(recipeId, index)) === '1';
+        } catch {
+          return false;
+        }
+      }
+
+      function setChecked(recipeId, index, checked) {
+        try {
+          if (checked) {
+            localStorage.setItem(getCheckKey(recipeId, index), '1');
+          } else {
+            localStorage.removeItem(getCheckKey(recipeId, index));
+          }
+        } catch {
+          // Ignore storage quota / private mode failures
+        }
+      }
+
+      function countCheckedForItem(item) {
+        const total = countCheckableItems(item.body || '');
+        if (total === 0) return { checked: 0, total: 0 };
+        let checked = 0;
+        for (let i = 0; i < total; i++) {
+          if (isChecked(item.id, i)) checked++;
+        }
+        return { checked, total };
+      }
+
+      function resetItemChecks(recipeId, total) {
+        try {
+          for (let i = 0; i < total; i++) {
+            localStorage.removeItem(getCheckKey(recipeId, i));
+          }
+          // Also sweep any stale indices for this recipeId
+          const prefix = `kitchen_ops:${recipeId}:`;
+          const keysToDelete = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(prefix)) keysToDelete.push(k);
+          }
+          keysToDelete.forEach((k) => localStorage.removeItem(k));
+        } catch {
+          // Ignore storage failures
+        }
+      }
+
+      // Lightweight offline LaTeX math formatter
+      function renderLatexExpr(rawExpr) {
+        let s = escapeHtml(rawExpr.trim());
+
+        // Handle \text{...}
+        s = s.replace(/\\text\{([^{}]+)\}/g, '<span class="math-text">$1</span>');
+
+        // Handle \frac{a}{b}
+        s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '<span class="math-frac"><span class="math-num">$1</span><span class="math-den">$2</span></span>');
+
+        // Symbols
+        const symbols = {
+          '\\times': '&times;',
+          '\\cdot': '&middot;',
+          '\\div': '&divide;',
+          '\\pm': '&plusmn;',
+          '\\approx': '&approx;',
+          '\\leq': '&le;',
+          '\\le': '&le;',
+          '\\geq': '&ge;',
+          '\\ge': '&ge;',
+          '\\neq': '&ne;',
+          '\\rightarrow': '&rarr;',
+          '\\to': '&rarr;',
+          '\\degree': '&deg;',
+          '\\circ': '&deg;',
+          '\\%': '%',
+          '\\Delta': '&Delta;',
+          '\\alpha': '&alpha;',
+          '\\beta': '&beta;',
+          '\\pi': '&pi;',
+          '\\mu': '&mu;',
+          '\\rho': '&rho;'
+        };
+
+        for (const [cmd, rep] of Object.entries(symbols)) {
+          s = s.split(cmd).join(rep);
+        }
+
+        // Superscripts & subscripts
+        s = s.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>');
+        s = s.replace(/\^([A-Za-z0-9])/g, '<sup>$1</sup>');
+        s = s.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>');
+        s = s.replace(/_([A-Za-z0-9])/g, '<sub>$1</sub>');
+
+        return s;
+      }
+
+      function renderInlineMarkdown(text) {
+        const tokens = [];
+        const stash = (html) => {
+          const idx = tokens.length;
+          tokens.push(html);
+          return `\u0000TOK${idx}\u0000`;
+        };
+
+        let work = String(text);
+
+        // Extract inline code first
+        work = work.replace(/`([^`]+)`/g, (_, code) =>
+          stash(`<code>${escapeHtml(code)}</code>`)
+        );
+
+        // Extract inline math $...$ (avoid matching bare currency like $5)
+        work = work.replace(/\$([^\s$][^$]*?[^\s$]|[^\s$])\$/g, (match, expr) => {
+          if (/^\d[\d,.]*$/.test(expr.trim())) return match;
+          return stash(`<span class="math-inline">${renderLatexExpr(expr)}</span>`);
+        });
+
+        // Escape remaining HTML
+        work = escapeHtml(work);
+
+        // Bold (**text**)
+        work = work.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+        // Italic (*text*)
+        work = work.replace(/(^|[^\w*])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>');
+
+        // Strikethrough
+        work = work.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+
+        // Restore stashed tokens
+        work = work.replace(/\u0000TOK(\d+)\u0000/g, (_, i) => tokens[Number(i)]);
+        return work;
+      }
+
+      function isTableRow(line) {
+        const t = line.trim();
+        return t.startsWith('|') && t.endsWith('|') && t.includes('|');
+      }
+
+      function isTableSeparator(line) {
+        const t = line.trim();
+        if (!t.startsWith('|') || !t.endsWith('|')) return false;
+        const cells = t.slice(1, -1).split('|').map((c) => c.trim());
+        return cells.length > 0 && cells.every((c) => /^:?-{2,}:?$/.test(c));
+      }
+
+      function splitTableRow(line) {
+        return line.trim().slice(1, -1).split('|').map((c) => c.trim());
+      }
+
+      function renderMarkdown(markdown, recipeId, title) {
+        const lines = String(markdown || '').replace(/\r\n/g, '\n').split('\n');
+        let html = '';
+        let i = 0;
+        let checkIndex = 0;
+        let currentSection = '';
+        let skippedLeadingH1 = false;
+
+        const makeCheckItem = (contentText) => {
+          const idx = checkIndex++;
+          const checked = recipeId ? isChecked(recipeId, idx) : false;
+          const inputId = `chk-${recipeId || 'x'}-${idx}`;
+          return (
+            `<li>` +
+              `<label class="check-label${checked ? ' is-checked' : ''}" for="${escapeHtml(inputId)}">` +
+                `<input type="checkbox" class="check-input" id="${escapeHtml(inputId)}" data-check-idx="${idx}"${checked ? ' checked' : ''}>` +
+                `<span class="check-text">${renderInlineMarkdown(contentText)}</span>` +
+              `</label>` +
+            `</li>`
+          );
+        };
+
+        while (i < lines.length) {
+          const line = lines[i];
+          const trimmed = line.trim();
+
+          if (!trimmed) {
+            i++;
+            continue;
+          }
+
+          // Display math block $$...$$
+          if (trimmed.startsWith('$$')) {
+            let expr = '';
+            if (trimmed.endsWith('$$') && trimmed.length > 4) {
+              expr = trimmed.slice(2, -2);
+              i++;
+            } else {
+              const parts = [trimmed.slice(2)];
+              i++;
+              while (i < lines.length && !lines[i].trim().endsWith('$$')) {
+                parts.push(lines[i]);
+                i++;
+              }
+              if (i < lines.length) {
+                parts.push(lines[i].trim().slice(0, -2));
+                i++;
+              }
+              expr = parts.join('\n');
+            }
+            html += `<div class="math-block" role="math">${renderLatexExpr(expr)}</div>`;
+            continue;
+          }
+
+          // Horizontal rule
+          if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+            html += '<hr>';
+            i++;
+            continue;
+          }
+
+          // Headings
+          const headingMatch = trimmed.match(/^(#{1,4})\s+(.*)$/);
+          if (headingMatch) {
+            const level = headingMatch[1].length;
+            const text = headingMatch[2].trim();
+            if (level === 2) currentSection = text.toLowerCase();
+            if (level === 1 && !skippedLeadingH1 && title && text.toLowerCase() === title.toLowerCase()) {
+              skippedLeadingH1 = true;
+              i++;
+              continue;
+            }
+            html += `<h${level}>${renderInlineMarkdown(text)}</h${level}>`;
+            i++;
+            continue;
+          }
+
+          // Markdown Table
+          if (isTableRow(line) && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+            const headers = splitTableRow(line);
+            const sepCells = splitTableRow(lines[i + 1]);
+            const aligns = sepCells.map((c) => {
+              if (c.startsWith(':') && c.endsWith(':')) return 'center';
+              if (c.endsWith(':')) return 'right';
+              return 'left';
+            });
+            i += 2;
+            const rows = [];
+            while (i < lines.length && isTableRow(lines[i])) {
+              rows.push(splitTableRow(lines[i]));
+              i++;
+            }
+
+            const isIngredientTable = /ingredient/.test(currentSection);
+            let tHtml = '<div class="table-wrap"><table class="md-table"><thead><tr>';
+            if (isIngredientTable) {
+              tHtml += '<th class="check-col" aria-label="Check">&#10003;</th>';
+            }
+            headers.forEach((h, colIdx) => {
+              tHtml += `<th style="text-align:${aligns[colIdx] || 'left'}">${renderInlineMarkdown(h)}</th>`;
+            });
+            tHtml += '</tr></thead><tbody>';
+
+            rows.forEach((row) => {
+              if (isIngredientTable) {
+                const idx = checkIndex++;
+                const checked = recipeId ? isChecked(recipeId, idx) : false;
+                const inputId = `chk-${recipeId || 'x'}-${idx}`;
+                tHtml += `<tr class="row-checkable${checked ? ' row-checked' : ''}" data-row-idx="${idx}">`;
+                tHtml += `<td class="check-col"><input type="checkbox" class="check-input" id="${escapeHtml(inputId)}" data-check-idx="${idx}" aria-label="Toggle ingredient row"${checked ? ' checked' : ''}></td>`;
+              } else {
+                tHtml += '<tr>';
+              }
+              row.forEach((cell, colIdx) => {
+                tHtml += `<td style="text-align:${aligns[colIdx] || 'left'}">${renderInlineMarkdown(cell)}</td>`;
+              });
+              tHtml += '</tr>';
+            });
+
+            tHtml += '</tbody></table></div>';
+            html += tHtml;
+            continue;
+          }
+
+          // Unordered bulleted list -> Interactive checklist
+          if (/^\s*[*+-]\s+/.test(line)) {
+            html += '<ul class="checklist">';
+            while (i < lines.length && /^\s*[*+-]\s+/.test(lines[i])) {
+              const content = lines[i].replace(/^\s*[*+-]\s+/, '').trim();
+              html += makeCheckItem(content);
+              i++;
+            }
+            html += '</ul>';
+            continue;
+          }
+
+          // Ordered list (supporting nested bulleted sub-items)
+          if (/^\s*\d+\.\s+/.test(line)) {
+            html += '<ol class="step-list">';
+            while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+              const stepText = lines[i].replace(/^\s*\d+\.\s+/, '').trim();
+              i++;
+              let nestedHtml = '';
+              if (i < lines.length && /^\s+[*+-]\s+/.test(lines[i])) {
+                nestedHtml += '<ul class="checklist checklist-nested">';
+                while (i < lines.length && /^\s+[*+-]\s+/.test(lines[i])) {
+                  const subText = lines[i].replace(/^\s+[*+-]\s+/, '').trim();
+                  nestedHtml += makeCheckItem(subText);
+                  i++;
+                }
+                nestedHtml += '</ul>';
+              }
+              html += `<li class="step-item"><div>${renderInlineMarkdown(stepText)}</div>${nestedHtml}</li>`;
+            }
+            html += '</ol>';
+            continue;
+          }
+
+          // Paragraph
+          const paraLines = [];
+          while (
+            i < lines.length &&
+            lines[i].trim() !== '' &&
+            !/^(#{1,4})\s+/.test(lines[i].trim()) &&
+            !/^(-{3,}|\*{3,}|_{3,})$/.test(lines[i].trim()) &&
+            !lines[i].trim().startsWith('$$') &&
+            !/^\s*[*+-]\s+/.test(lines[i]) &&
+            !/^\s*\d+\.\s+/.test(lines[i]) &&
+            !(isTableRow(lines[i]) && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
+          ) {
+            paraLines.push(lines[i].trim());
+            i++;
+          }
+          if (paraLines.length > 0) {
+            html += `<p>${renderInlineMarkdown(paraLines.join(' '))}</p>`;
+          } else {
+            i++;
+          }
+        }
+
+        return { html, totalChecks: checkIndex };
+      }
+
+      function countCheckableItems(body) {
+        return renderMarkdown(body, null, null).totalChecks;
+      }
+
+      function extractExcerpt(body) {
+        const lines = String(body || '').replace(/\r\n/g, '\n').split('\n');
+        for (const rawLine of lines) {
+          const t = rawLine.trim();
+          if (!t || t.startsWith('#') || t.startsWith('---') || t.startsWith('|') || t.startsWith('$$')) continue;
+          return t.replace(/\*\*/g, '').replace(/\*/g, '');
+        }
+        return '';
+      }
+
+      // Build Filter Pills
+      function initFilterPills() {
+        const extraProteins = new Set(DEFAULT_PROTEINS);
+        const extraMethods = new Set(DEFAULT_METHODS);
+
+        rawData.items.forEach((item) => {
+          const p = getProtein(item);
+          if (p) extraProteins.add(p);
+        });
+
+        const proteins = ['all', ...Array.from(extraProteins)];
+        const methods = ['all', ...Array.from(extraMethods)];
+
+        els.proteinFilters.innerHTML = '<span class="filter-label">Protein</span>';
+        proteins.forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill protein-pill';
+          btn.dataset.protein = p;
+          btn.setAttribute('aria-pressed', String(state.protein === p));
+          btn.textContent = formatProtein(p);
+          btn.addEventListener('click', () => {
+            state.protein = state.protein === p && p !== 'all' ? 'all' : p;
+            syncFilterPillStates();
+            renderLibrary();
+          });
+          els.proteinFilters.appendChild(btn);
+        });
+
+        els.methodFilters.innerHTML = '<span class="filter-label">Method</span>';
+        methods.forEach((m) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill method-pill';
+          btn.dataset.method = m;
+          btn.setAttribute('aria-pressed', String(state.method === m));
+          btn.textContent = formatMethod(m);
+          btn.addEventListener('click', () => {
+            state.method = state.method === m && m !== 'all' ? 'all' : m;
+            syncFilterPillStates();
+            renderLibrary();
+          });
+          els.methodFilters.appendChild(btn);
+        });
+      }
+
+      function syncFilterPillStates() {
+        els.proteinFilters.querySelectorAll('.protein-pill').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.protein === state.protein));
+        });
+        els.methodFilters.querySelectorAll('.method-pill').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.method === state.method));
+        });
+      }
+
+      function updateCounts() {
+        const items = rawData.items;
+        const protocols = items.filter((it) => getCategory(it) === 'protocol').length;
+        const recipes = items.filter((it) => getCategory(it) === 'recipe').length;
+        els.countAll.textContent = String(items.length);
+        els.countProtocol.textContent = String(protocols);
+        els.countRecipe.textContent = String(recipes);
+
+        if (rawData.generated_at) {
+          const dt = new Date(rawData.generated_at);
+          const dateLabel = Number.isNaN(dt.getTime())
+            ? rawData.generated_at
+            : dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+          els.datasetMeta.textContent = `${items.length} entries · synced ${dateLabel}`;
+          els.footerBuildInfo.textContent = `data.js (${items.length} items · ${dateLabel})`;
+        } else {
+          els.datasetMeta.textContent = 'Run python3 build.py to generate data.js';
+          els.footerBuildInfo.textContent = 'data.js not loaded';
+        }
+      }
+
+      function getFilteredItems() {
+        const q = state.search.trim().toLowerCase();
+        return rawData.items.filter((item) => {
+          if (state.tab === 'protocol' && getCategory(item) !== 'protocol') return false;
+          if (state.tab === 'recipe' && getCategory(item) !== 'recipe') return false;
+          if (state.protein !== 'all' && getProtein(item) !== state.protein) return false;
+          if (state.method !== 'all' && !getMethods(item).includes(state.method)) return false;
+
+          if (q) {
+            const haystack = [
+              item.title,
+              item.id,
+              getCategory(item),
+              getProtein(item),
+              ...getMethods(item),
+              ...(Array.isArray(item.meta && item.meta.tags) ? item.meta.tags : []),
+              item.body || ''
+            ].join(' ').toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderLibrary() {
+        const filtered = getFilteredItems();
+        const hasFilters = state.protein !== 'all' || state.method !== 'all' || state.search.trim() !== '';
+        els.clearFiltersBtn.classList.toggle('hidden', !hasFilters);
+        els.searchClearBtn.classList.toggle('hidden', state.search === '');
+
+        const scopeLabel =
+          state.tab === 'protocol' ? 'protocols' :
+          state.tab === 'recipe' ? 'recipes' : 'items';
+
+        els.resultsCount.textContent = `Showing ${filtered.length} ${scopeLabel}`;
+
+        if (rawData.items.length === 0) {
+          els.cardGrid.innerHTML =
+            `<div class="empty-state" style="grid-column: 1 / -1;">` +
+              `<h3>No data loaded</h3>` +
+              `<p>Run <code>python3 build.py</code> in <code>Kitchen_Operations/</code> to compile <code>data.js</code>.</p>` +
+            `</div>`;
+          return;
+        }
+
+        if (filtered.length === 0) {
+          els.cardGrid.innerHTML =
+            `<div class="empty-state" style="grid-column: 1 / -1;">` +
+              `<p>No matching protocols or recipes for the current filter combination.</p>` +
+            `</div>`;
+          return;
+        }
+
+        els.cardGrid.innerHTML = '';
+        filtered.forEach((item) => {
+          const cat = getCategory(item);
+          const meta = item.meta || {};
+          const methods = getMethods(item);
+          const progress = countCheckedForItem(item);
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'item-card';
+          card.addEventListener('click', () => openItem(item.id));
+
+          const tempHtml = typeof meta.temp_f === 'number'
+            ? `<span class="stat-chip"><strong>${meta.temp_f}&deg;F</strong> (${fToC(meta.temp_f)}&deg;C)</span>`
+            : '';
+          const activeHtml = typeof meta.active_time_min === 'number'
+            ? `<span class="stat-chip">Active <strong>${meta.active_time_min}m</strong></span>`
+            : '';
+          const totalHtml = typeof meta.total_time_hr === 'number'
+            ? `<span class="stat-chip">Total <strong>${meta.total_time_hr}h</strong></span>`
+            : '';
+          const progressBadge = progress.checked > 0
+            ? `<span class="badge badge-progress">${progress.checked}/${progress.total} done</span>`
+            : '';
+
+          card.innerHTML =
+            `<div class="card-top">` +
+              `<span class="badge ${cat === 'protocol' ? 'badge-protocol' : 'badge-recipe'}">${cat}</span>` +
+              progressBadge +
+            `</div>` +
+            `<h3 class="card-title">${escapeHtml(item.title)}</h3>` +
+            `<p class="card-excerpt">${escapeHtml(extractExcerpt(item.body))}</p>` +
+            `<div class="telemetry-strip">${tempHtml}${activeHtml}${totalHtml}</div>` +
+            `<div class="tag-row">` +
+              `<span class="meta-tag">${escapeHtml(formatProtein(getProtein(item)))}</span>` +
+              methods.map((m) => `<span class="meta-tag">${escapeHtml(formatMethod(m))}</span>`).join('') +
+            `</div>`;
+
+          els.cardGrid.appendChild(card);
+        });
+      }
+
+      // Detail View
+      let currentDetailTotalChecks = 0;
+
+      function updateDetailProgress(recipeId) {
+        if (!recipeId) return;
+        let checked = 0;
+        for (let i = 0; i < currentDetailTotalChecks; i++) {
+          if (isChecked(recipeId, i)) checked++;
+        }
+        els.detailProgress.textContent = `${checked} / ${currentDetailTotalChecks} checked`;
+      }
+
+      function openItem(itemId, pushHash = true) {
+        const item = rawData.items.find((it) => it.id === itemId);
+        if (!item) return;
+
+        state.activeItemId = item.id;
+        const cat = getCategory(item);
+        const meta = item.meta || {};
+        const methods = getMethods(item);
+        const tags = Array.isArray(meta.tags) ? meta.tags : [];
+
+        const tempHtml = typeof meta.temp_f === 'number'
+          ? `<span class="stat-chip">Target <strong>${meta.temp_f}&deg;F</strong> (${fToC(meta.temp_f)}&deg;C)</span>`
+          : '';
+        const activeHtml = typeof meta.active_time_min === 'number'
+          ? `<span class="stat-chip">Active <strong>${meta.active_time_min} min</strong></span>`
+          : '';
+        const totalHtml = typeof meta.total_time_hr === 'number'
+          ? `<span class="stat-chip">Total <strong>${meta.total_time_hr} hr</strong></span>`
+          : '';
+
+        els.detailHero.innerHTML =
+          `<div class="card-top">` +
+            `<span class="badge ${cat === 'protocol' ? 'badge-protocol' : 'badge-recipe'}">${cat}</span>` +
+            `<span class="meta-tag">${escapeHtml(item.path || '')}</span>` +
+          `</div>` +
+          `<h1 class="detail-title">${escapeHtml(item.title)}</h1>` +
+          `<div class="telemetry-strip" style="margin-bottom:10px;">` +
+            tempHtml + activeHtml + totalHtml +
+            `<span class="stat-chip">Protein <strong>${escapeHtml(formatProtein(getProtein(item)))}</strong></span>` +
+          `</div>` +
+          `<div class="tag-row">` +
+            methods.map((m) => `<span class="meta-tag">${escapeHtml(formatMethod(m))}</span>`).join('') +
+            tags.map((t) => `<span class="meta-tag">#${escapeHtml(t)}</span>`).join('') +
+          `</div>`;
+
+        const rendered = renderMarkdown(item.body || '', item.id, item.title);
+        currentDetailTotalChecks = rendered.totalChecks;
+        els.detailBody.innerHTML = rendered.html;
+        updateDetailProgress(item.id);
+
+        els.libraryView.classList.add('hidden');
+        els.calcView.classList.add('hidden');
+        els.detailView.classList.remove('hidden');
+
+        if (pushHash) {
+          try {
+            history.pushState({ itemId: item.id }, '', `#item/${encodeURIComponent(item.id)}`);
+          } catch {
+            location.hash = `#item/${encodeURIComponent(item.id)}`;
+          }
+        }
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function closeDetail(updateHash = true) {
+        state.activeItemId = null;
+        els.detailView.classList.add('hidden');
+        if (state.tab === 'calculators') {
+          els.calcView.classList.remove('hidden');
+          els.libraryView.classList.add('hidden');
+        } else {
+          els.libraryView.classList.remove('hidden');
+          els.calcView.classList.add('hidden');
+          renderLibrary();
+        }
+        if (updateHash && location.hash.startsWith('#item/')) {
+          try {
+            history.pushState({ tab: state.tab }, '', `#${state.tab}`);
+          } catch {
+            location.hash = `#${state.tab}`;
+          }
+        }
+      }
+
+      // Checkbox delegation in Detail View
+      els.detailBody.addEventListener('change', (e) => {
+        const input = e.target.closest('input.check-input');
+        if (!input || !state.activeItemId) return;
+        const idx = Number(input.dataset.checkIdx);
+        setChecked(state.activeItemId, idx, input.checked);
+
+        const label = input.closest('.check-label');
+        if (label) label.classList.toggle('is-checked', input.checked);
+
+        const row = input.closest('tr.row-checkable');
+        if (row) row.classList.toggle('row-checked', input.checked);
+
+        updateDetailProgress(state.activeItemId);
+      });
+
+      // Allow tapping anywhere on a checkable ingredient table row
+      els.detailBody.addEventListener('click', (e) => {
+        if (e.target.closest('input.check-input')) return;
+        const row = e.target.closest('tr.row-checkable');
+        if (!row) return;
+        const input = row.querySelector('input.check-input');
+        if (input) {
+          input.checked = !input.checked;
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+
+      els.resetChecksBtn.addEventListener('click', () => {
+        if (!state.activeItemId) return;
+        resetItemChecks(state.activeItemId, currentDetailTotalChecks);
+        els.detailBody.querySelectorAll('input.check-input').forEach((input) => {
+          input.checked = false;
+          const label = input.closest('.check-label');
+          if (label) label.classList.remove('is-checked');
+          const row = input.closest('tr.row-checkable');
+          if (row) row.classList.remove('row-checked');
+        });
+        updateDetailProgress(state.activeItemId);
+        showToast('Checkboxes reset for this entry');
+      });
+
+      // Tabs
+      function setTab(tabName, updateHash = true) {
+        state.tab = tabName;
+        state.activeItemId = null;
+
+        els.tabBtns.forEach((btn) => {
+          btn.setAttribute('aria-selected', String(btn.dataset.tab === tabName));
+        });
+
+        els.detailView.classList.add('hidden');
+        if (tabName === 'calculators') {
+          els.libraryView.classList.add('hidden');
+          els.calcView.classList.remove('hidden');
+        } else {
+          els.calcView.classList.add('hidden');
+          els.libraryView.classList.remove('hidden');
+          renderLibrary();
+        }
+
+        if (updateHash) {
+          try {
+            history.replaceState({ tab: tabName }, '', `#${tabName}`);
+          } catch {
+            // ignore on restricted file:// histories
+          }
+        }
+      }
+
+      els.tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setTab(btn.dataset.tab));
+      });
+
+      els.brandHomeBtn.addEventListener('click', () => setTab('all'));
+      els.backToLibraryBtn.addEventListener('click', () => closeDetail(true));
+
+      // Search & clear filters
+      els.searchInput.addEventListener('input', () => {
+        state.search = els.searchInput.value;
+        renderLibrary();
+      });
+
+      els.searchClearBtn.addEventListener('click', () => {
+        state.search = '';
+        els.searchInput.value = '';
+        els.searchInput.focus();
+        renderLibrary();
+      });
+
+      els.clearFiltersBtn.addEventListener('click', () => {
+        state.protein = 'all';
+        state.method = 'all';
+        state.search = '';
+        els.searchInput.value = '';
+        syncFilterPillStates();
+        renderLibrary();
+      });
+
+      // Escape key returns to library from detail view
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.activeItemId) {
+          closeDetail(true);
+        }
+      });
+
+      // Hash routing
+      function handleHashRoute() {
+        const h = location.hash || '';
+        if (h.startsWith('#item/')) {
+          const id = decodeURIComponent(h.slice(6));
+          if (rawData.items.some((it) => it.id === id)) {
+            openItem(id, false);
+            return;
+          }
+        }
+        const tabKey = h.replace(/^#/, '');
+        if (['all', 'protocol', 'recipe', 'calculators'].includes(tabKey)) {
+          setTab(tabKey, false);
+        } else if (state.activeItemId) {
+          closeDetail(false);
+        }
+      }
+      window.addEventListener('hashchange', handleHashRoute);
+      window.addEventListener('popstate', handleHashRoute);
+
+      // Screen Wake Lock API
+      function updateWakeButtons() {
+        const active = Boolean(state.wakeSentinel && !state.wakeSentinel.released);
+        [els.headerWakeBtn, els.detailWakeBtn].forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(active));
+          const lbl = btn.querySelector('.wake-label');
+          if (lbl) lbl.textContent = active ? 'Screen Awake: ON' : 'Keep Screen Awake';
+        });
+      }
+
+      async function requestWakeLock(silent = false) {
+        if (!('wakeLock' in navigator)) {
+          state.wakeRequested = false;
+          updateWakeButtons();
+          if (!silent) showToast('Screen Wake Lock is not supported in this browser.');
+          return;
+        }
+        try {
+          const sentinel = await navigator.wakeLock.request('screen');
+          state.wakeSentinel = sentinel;
+          state.wakeRequested = true;
+          sentinel.addEventListener('release', () => {
+            if (state.wakeSentinel === sentinel) {
+              state.wakeSentinel = null;
+            }
+            updateWakeButtons();
+          });
+          updateWakeButtons();
+          if (!silent) showToast('Screen will stay awake while cooking');
+        } catch (err) {
+          state.wakeRequested = false;
+          state.wakeSentinel = null;
+          updateWakeButtons();
+          if (!silent) {
+            const hint = location.protocol === 'file:'
+              ? 'Wake Lock requires localhost or HTTPS.'
+              : `Could not enable Wake Lock (${err.name || 'blocked'}).`;
+            showToast(hint);
+          }
+        }
+      }
+
+      async function releaseWakeLock() {
+        state.wakeRequested = false;
+        if (state.wakeSentinel) {
+          try {
+            await state.wakeSentinel.release();
+          } catch {
+            // ignore
+          }
+          state.wakeSentinel = null;
+        }
+        updateWakeButtons();
+        showToast('Screen sleep restored');
+      }
+
+      function toggleWakeLock() {
+        if (state.wakeSentinel && !state.wakeSentinel.released) {
+          releaseWakeLock();
+        } else {
+          requestWakeLock(false);
+        }
+      }
+
+      els.headerWakeBtn.addEventListener('click', toggleWakeLock);
+      els.detailWakeBtn.addEventListener('click', toggleWakeLock);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.wakeRequested && !state.wakeSentinel) {
+          requestWakeLock(true);
+        }
+      });
+
+      // Brine Calculators
+      const CALC_STORAGE_KEY = 'kitchen_ops_calc_v1';
+
+      function saveCalcState() {
+        try {
+          localStorage.setItem(CALC_STORAGE_KEY, JSON.stringify({
+            eqMeatG: els.eqMeatG.value,
+            eqWaterG: els.eqWaterG.value,
+            gradUnit: state.gradUnit,
+            gradWaterInput: els.gradWaterInput.value
+          }));
+        } catch {
+          // ignore
+        }
+      }
+
+      function loadCalcState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(CALC_STORAGE_KEY) || 'null');
+          if (!saved) return;
+          if (saved.eqMeatG !== undefined) {
+            els.eqMeatG.value = saved.eqMeatG;
+            const g = parseFloat(saved.eqMeatG) || 0;
+            els.eqMeatLb.value = (g / LB_TO_G).toFixed(2);
+          }
+          if (saved.eqWaterG !== undefined) {
+            els.eqWaterG.value = saved.eqWaterG;
+          }
+          if (saved.gradUnit === 'g' || saved.gradUnit === 'qt') {
+            state.gradUnit = saved.gradUnit;
+          }
+          if (saved.gradWaterInput !== undefined) {
+            els.gradWaterInput.value = saved.gradWaterInput;
+          }
+        } catch {
+          // ignore
+        }
+      }
+
+      function formatSaltVol(grams) {
+        const morton = grams / MORTON_G_PER_TBSP;
+        const diamond = grams / DIAMOND_G_PER_TBSP;
+        return `~${formatNumber(morton, 1)} tbsp Morton / ~${formatNumber(diamond, 1)} tbsp Diamond`;
+      }
+
+      function formatSugarVol(grams) {
+        const tbsp = grams / SUGAR_G_PER_TBSP;
+        return `~${formatNumber(tbsp, 1)} tbsp`;
+      }
+
+      function updateEquilibriumCalc() {
+        const meatG = Math.max(0, parseFloat(els.eqMeatG.value) || 0);
+        const waterG = Math.max(0, parseFloat(els.eqWaterG.value) || 0);
+        const totalG = meatG + waterG;
+        const saltG = totalG * 0.015;
+        const sugarG = totalG * 0.0075;
+
+        els.eqTotalOut.textContent = `${formatNumber(totalG, 0)} g`;
+        els.eqTotalSub.textContent = `${formatNumber(totalG / LB_TO_G, 2)} lb combined (${formatNumber(meatG / LB_TO_G, 2)} lb meat + ${formatNumber(waterG / 1000, 2)} qt water)`;
+        els.eqSaltOut.textContent = `${formatNumber(saltG, 1)} g`;
+        els.eqSaltVol.textContent = formatSaltVol(saltG);
+        els.eqSugarOut.textContent = `${formatNumber(sugarG, 1)} g`;
+        els.eqSugarVol.textContent = formatSugarVol(sugarG);
+        saveCalcState();
+      }
+
+      els.eqMeatG.addEventListener('input', () => {
+        const g = Math.max(0, parseFloat(els.eqMeatG.value) || 0);
+        els.eqMeatLb.value = (g / LB_TO_G).toFixed(2);
+        updateEquilibriumCalc();
+      });
+
+      els.eqMeatLb.addEventListener('input', () => {
+        const lb = Math.max(0, parseFloat(els.eqMeatLb.value) || 0);
+        els.eqMeatG.value = String(Math.round(lb * LB_TO_G));
+        updateEquilibriumCalc();
+      });
+
+      els.eqWaterG.addEventListener('input', updateEquilibriumCalc);
+
+      document.querySelectorAll('[data-eq-lb]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lb = Number(btn.dataset.eqLb);
+          els.eqMeatLb.value = lb.toFixed(2);
+          els.eqMeatG.value = String(Math.round(lb * LB_TO_G));
+          updateEquilibriumCalc();
+        });
+      });
+
+      document.querySelectorAll('[data-eq-water]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          els.eqWaterG.value = btn.dataset.eqWater;
+          updateEquilibriumCalc();
+        });
+      });
+
+      function syncGradUnitUI() {
+        const isQt = state.gradUnit === 'qt';
+        els.gradUnitQt.setAttribute('aria-pressed', String(isQt));
+        els.gradUnitG.setAttribute('aria-pressed', String(!isQt));
+        els.gradInputLabel.textContent = isQt ? 'Water Volume (Quarts)' : 'Water Weight (Grams)';
+        els.gradUnitBadge.textContent = isQt ? 'qt' : 'g';
+        els.gradWaterInput.step = isQt ? '0.5' : '100';
+      }
+
+      function updateGradientCalc() {
+        const rawVal = Math.max(0, parseFloat(els.gradWaterInput.value) || 0);
+        const waterG = state.gradUnit === 'qt' ? rawVal * 1000 : rawVal;
+        const saltG = waterG * 0.05;
+        const sugarG = waterG * 0.025;
+
+        els.gradEquivHint.textContent = state.gradUnit === 'qt'
+          ? `= ${formatNumber(waterG, 0)} g water`
+          : `= ${formatNumber(waterG / 1000, 2)} qt water`;
+
+        els.gradSaltOut.textContent = `${formatNumber(saltG, 1)} g`;
+        els.gradSaltVol.textContent = formatSaltVol(saltG);
+        els.gradSugarOut.textContent = `${formatNumber(sugarG, 1)} g`;
+        els.gradSugarVol.textContent = formatSugarVol(sugarG);
+        saveCalcState();
+      }
+
+      function switchGradUnit(nextUnit) {
+        if (state.gradUnit === nextUnit) return;
+        const currentVal = Math.max(0, parseFloat(els.gradWaterInput.value) || 0);
+        if (nextUnit === 'g') {
+          els.gradWaterInput.value = String(Math.round(currentVal * 1000));
+        } else {
+          els.gradWaterInput.value = String(Number((currentVal / 1000).toFixed(2)));
+        }
+        state.gradUnit = nextUnit;
+        syncGradUnitUI();
+        updateGradientCalc();
+      }
+
+      els.gradUnitQt.addEventListener('click', () => switchGradUnit('qt'));
+      els.gradUnitG.addEventListener('click', () => switchGradUnit('g'));
+      els.gradWaterInput.addEventListener('input', updateGradientCalc);
+
+      document.querySelectorAll('[data-grad-qt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const qt = Number(btn.dataset.gradQt);
+          els.gradWaterInput.value = state.gradUnit === 'qt' ? String(qt) : String(qt * 1000);
+          updateGradientCalc();
+        });
+      });
+
+      // Service Worker Registration
+      function initServiceWorker() {
+        const isSupportedOrigin =
+          location.protocol === 'https:' ||
+          location.hostname === 'localhost' ||
+          location.hostname === '127.0.0.1';
+
+        if (!('serviceWorker' in navigator)) {
+          els.swStatus.innerHTML = '<span class="status-dot" style="background:var(--accent)"></span>Offline cache unavailable in this browser';
+          return;
+        }
+
+        if (!isSupportedOrigin) {
+          els.swStatus.innerHTML = '<span class="status-dot" style="background:var(--cyan)"></span>Local file mode (serve over localhost/HTTPS for PWA cache)';
+          return;
+        }
+
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' })
+            .then(() => {
+              els.swStatus.innerHTML = '<span class="status-dot"></span>Offline PWA cache ready';
+            })
+            .catch(() => {
+              els.swStatus.innerHTML = '<span class="status-dot" style="background:var(--rose)"></span>Service worker registration failed';
+            });
+        });
+      }
+
+      // Boot
+      updateCounts();
+      initFilterPills();
+      loadCalcState();
+      syncGradUnitUI();
+      updateEquilibriumCalc();
+      updateGradientCalc();
+      renderLibrary();
+      handleHashRoute();
+      initServiceWorker();
+    })();
+  </script>
+</body>
+</html>
