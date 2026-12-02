@@ -1,3 +1,22 @@
+# Secrets & Credentials (safety net)
+.env*
+*.env
+*token*
+*.key
+*.pem
+*credentials*
+
+# OS, Editor & Temp Files
 .DS_Store
+*/.DS_Store
+.vscode/
+tmp/
+Temp/
+~$*
+*.log
+*.pid
+*.backup*
+
+# Python
 __pycache__/
 *.pyc
