@@ -1436,6 +1436,204 @@
         padding-left: 36px;
       }
     }
+
+    /* Clean Print / Save-as-PDF Stylesheet */
+    @page {
+      size: letter;
+      margin: 0.5in 0.55in;
+    }
+
+    @media print {
+      :root,
+      :root[data-theme="light"],
+      :root[data-theme="dark"] {
+        color-scheme: light;
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --surface-2: #f8f7f4;
+        --surface-3: #f1efe9;
+        --border: #d6d1c7;
+        --border-strong: #b8b0a2;
+        --text: #111827;
+        --text-secondary: #1f2937;
+        --text-muted: #4b5563;
+        --accent: #b45309;
+        --accent-soft: #fef3c7;
+        --accent-border: #d97706;
+        --cyan: #0369a1;
+        --green: #047857;
+        --green-soft: #ecfdf5;
+        --green-border: #6ee7b7;
+        --shadow: none;
+      }
+
+      .app-header,
+      .app-footer,
+      .detail-toolbar,
+      .scale-bar,
+      #libraryView,
+      #calcView,
+      .toast {
+        display: none !important;
+      }
+
+      html,
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 10pt;
+        line-height: 1.42;
+        min-height: auto;
+      }
+
+      .main {
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      #detailView {
+        display: block !important;
+      }
+
+      .recipe-sheet {
+        background: #ffffff !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+
+      .detail-hero {
+        background: transparent !important;
+        padding: 0 0 10px 0 !important;
+        margin-bottom: 10px !important;
+        border-bottom: 2px solid #b45309 !important;
+      }
+
+      .detail-title {
+        font-size: 18pt !important;
+        margin: 4px 0 6px !important;
+        color: #111827 !important;
+      }
+
+      .md-body {
+        padding: 0 !important;
+        font-size: 9.8pt;
+        line-height: 1.42;
+      }
+
+      .md-body h1 {
+        display: none;
+      }
+
+      .md-body h2 {
+        font-size: 11pt;
+        margin: 14px 0 6px;
+        border-bottom: 1.5px solid #d6d1c7;
+        color: #b45309 !important;
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      .md-body h3,
+      .md-body h4 {
+        font-size: 10pt;
+        margin: 10px 0 4px;
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      .md-body blockquote {
+        background: #f8f7f4 !important;
+        border-left: 3px solid #b45309 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .checklist {
+        border: 1px solid #d6d1c7;
+        overflow: visible;
+      }
+
+      .checklist > li {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .check-label {
+        padding: 5px 9px;
+        min-height: 0;
+      }
+
+      .check-input {
+        width: 13px;
+        height: 13px;
+        min-width: 13px;
+        border: 1.25px solid #6b7280;
+        border-radius: 3px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .step-item {
+        background: #faf9f6 !important;
+        border: 1px solid #d6d1c7 !important;
+        padding: 7px 10px 7px 34px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .step-item::before {
+        left: 8px;
+        top: 7px;
+        width: 19px;
+        height: 19px;
+        font-size: 8.5pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .table-wrap {
+        overflow: visible !important;
+        border: 1px solid #b8b0a2 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .md-table {
+        min-width: 0 !important;
+        width: 100% !important;
+        font-size: 8.8pt;
+      }
+
+      .md-table thead th {
+        white-space: normal !important;
+        background: #f1efe9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .md-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .badge {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1538,6 +1736,7 @@
           <span class="progress-pill" id="detailProgress" aria-live="polite">0 / 0 checked</span>
         </div>
         <div class="toolbar-right">
+          <button type="button" class="btn" id="printRecipeBtn">Print / PDF</button>
           <button type="button" class="ctrl-btn wake-btn" id="detailWakeBtn" aria-pressed="false">
             <span class="wake-dot" aria-hidden="true"></span>
             <span class="wake-label">Keep Screen Awake</span>
@@ -1821,6 +2020,7 @@
         cardGrid: document.getElementById('cardGrid'),
         backToLibraryBtn: document.getElementById('backToLibraryBtn'),
         detailProgress: document.getElementById('detailProgress'),
+        printRecipeBtn: document.getElementById('printRecipeBtn'),
         resetChecksBtn: document.getElementById('resetChecksBtn'),
         detailHero: document.getElementById('detailHero'),
         detailBody: document.getElementById('detailBody'),
@@ -2719,6 +2919,20 @@
           input.checked = !input.checked;
           input.dispatchEvent(new Event('change', { bubbles: true }));
         }
+      });
+
+      els.printRecipeBtn.addEventListener('click', () => {
+        const activeTitleEl = els.detailHero.querySelector('.detail-title');
+        const originalTitle = document.title;
+        if (activeTitleEl && activeTitleEl.textContent.trim()) {
+          document.title = activeTitleEl.textContent.trim();
+        }
+        const restoreTitle = () => {
+          document.title = originalTitle;
+          window.removeEventListener('afterprint', restoreTitle);
+        };
+        window.addEventListener('afterprint', restoreTitle);
+        window.print();
       });
 
       els.resetChecksBtn.addEventListener('click', () => {
