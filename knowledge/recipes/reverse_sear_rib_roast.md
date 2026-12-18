@@ -1,5 +1,5 @@
 ---
-title: Reverse-Sear Standing Rib Roast (Prime Rib)
+title: Rib Roast (Standing) Reverse-Sear (Prime Rib)
 category: recipe
 protein: beef
 method: [dry_brine, reverse_sear, roast]
@@ -9,7 +9,7 @@ total_time_hr: 53.0
 tags: [prime-rib, dry-brine, reverse-sear, holiday, make-ahead, freezer-friendly]
 ---
 
-# Reverse-Sear Standing Rib Roast (Prime Rib)
+# Rib Roast (Standing) Reverse-Sear (Prime Rib)
 
 48-hour dry-brined, cut-and-tie standing rib roast cooked low at **250°F (121°C)** for a flat thermal gradient (minimal gray band), rested 45–60 minutes to equalize internal pressure, and finished with a **500°F (260°C)** blast sear for a mahogany crust.
 

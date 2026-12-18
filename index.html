@@ -634,6 +634,10 @@
       background: var(--surface-3);
     }
 
+    .btn:active {
+      transform: scale(0.97);
+    }
+
     .btn-danger {
       border-color: var(--rose);
       background: var(--rose-soft);
@@ -2921,7 +2925,7 @@
         }
       });
 
-      els.printRecipeBtn.addEventListener('click', () => {
+      function triggerNativePrint() {
         const activeTitleEl = els.detailHero.querySelector('.detail-title');
         const originalTitle = document.title;
         if (activeTitleEl && activeTitleEl.textContent.trim()) {
@@ -2933,6 +2937,25 @@
         };
         window.addEventListener('afterprint', restoreTitle);
         window.print();
+      }
+
+      function isIOSStandalonePWA() {
+        const isStandalone = window.navigator.standalone === true ||
+          window.matchMedia('(display-mode: standalone)').matches;
+        const isIOSOrIPadOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        return isStandalone && isIOSOrIPadOS;
+      }
+
+      els.printRecipeBtn.addEventListener('click', () => {
+        if (isIOSStandalonePWA()) {
+          const printUrl = new URL(window.location.href);
+          printUrl.searchParams.set('print', '1');
+          showToast('Opening in Safari for Print / PDF...');
+          window.open(printUrl.toString(), '_blank', 'noopener');
+          return;
+        }
+        triggerNativePrint();
       });
 
       els.resetChecksBtn.addEventListener('click', () => {
@@ -3280,6 +3303,16 @@
       updateGradientCalc();
       renderLibrary();
       handleHashRoute();
+      if (new URLSearchParams(location.search).get('print') === '1' && state.activeItemId) {
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('print');
+          history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+        } catch {
+          // ignore
+        }
+        setTimeout(triggerNativePrint, 300);
+      }
       initServiceWorker();
     })();
   </script>

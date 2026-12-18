@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kitchen-ops-cache-v2';
+const CACHE_NAME = 'kitchen-ops-cache-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
