@@ -1,0 +1,16 @@
+.env*
+*.env
+data/token.json
+token.json
+*token*
+*.key
+*.pem
+*credentials*
+
+# Heavy binary files in inbox and archives
+inbox/*.pdf
+inbox/*.jpg
+inbox/*.jpeg
+inbox/*.png
+inbox/*.heic
+archives/**/*.pdf

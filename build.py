@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Compiles Markdown files with YAML frontmatter under knowledge/
-into a standalone data.js payload for the offline Kitchen_Operations PWA.
+into a standalone data.js payload for the offline Kitchen PWA.
 """
 
 from datetime import datetime, timezone

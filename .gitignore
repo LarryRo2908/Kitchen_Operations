@@ -20,3 +20,7 @@ Temp/
 # Python
 __pycache__/
 *.pyc
+
+# Private local scratch (do not publish to GitHub Pages)
+inbox/
+
